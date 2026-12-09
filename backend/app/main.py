@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api import analytics, auth, gamification, reports, users, wellness
+from app.api import analytics, audit, auth, gamification, privacy, reports, shifts, sst, users, wellness
 from app.config import settings
 from app.database import get_db
 
@@ -33,6 +33,10 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/api/auth", tags=["Autenticación"])
 app.include_router(users.router, prefix="/api/users", tags=["Usuarios"])
 app.include_router(wellness.router, prefix="/api/wellness", tags=["Bienestar"])
+app.include_router(privacy.router, prefix="/api/privacy", tags=["Privacidad"])
+app.include_router(shifts.router, prefix="/api/shifts", tags=["Turnos"])
+app.include_router(sst.router, prefix="/api/sst", tags=["SST"])
+app.include_router(audit.router, prefix="/api/audit", tags=["Auditoría"])
 app.include_router(analytics.router, prefix="/api/analytics", tags=["Analítica"])
 app.include_router(reports.router, prefix="/api/reports", tags=["Reportes"])
 app.include_router(gamification.router, prefix="/api/gamification", tags=["Gamificación"])

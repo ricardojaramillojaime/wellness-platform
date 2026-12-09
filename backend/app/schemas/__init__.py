@@ -6,8 +6,12 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-Role = Literal["colaborador", "coordinador", "gerente", "admin"]
-BreakType = Literal["estiramiento", "visual", "respiracion", "mental"]
+Role = Literal["colaborador", "coordinador", "gerente", "profesional_sst", "admin"]
+# Pause types tailored to call-center work: voice, headset/hearing, wrists, eyes, back/neck...
+BreakType = Literal[
+    "estiramiento", "munecas", "visual", "voz", "auditiva", "respiracion", "mental"
+]
+CaseStatus = Literal["abierta", "seguimiento", "cerrada"]
 Score = Field(ge=1, le=5)
 
 
@@ -75,3 +79,38 @@ class BreakOut(BaseModel):
     points_earned: int | None = None
     scheduled_at: datetime | None
     completed_at: datetime | None = None
+
+
+class ConsentIn(BaseModel):
+    granted: bool
+
+
+class PulseIn(BaseModel):
+    q1: int = Field(ge=0, le=5)
+    q2: int = Field(ge=0, le=5)
+    q3: int = Field(ge=0, le=5)
+    q4: int = Field(ge=0, le=5)
+    q5: int = Field(ge=0, le=5)
+
+
+class PulseOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    week: str
+    score_pct: int
+    created_at: datetime
+
+
+class ShiftDay(BaseModel):
+    weekday: int = Field(ge=0, le=6)
+    start: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    end: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+
+
+class ShiftsIn(BaseModel):
+    days: list[ShiftDay] = Field(max_length=7)
+
+
+class CaseUpdate(BaseModel):
+    status: CaseStatus
+    note: str | None = Field(default=None, max_length=2000)

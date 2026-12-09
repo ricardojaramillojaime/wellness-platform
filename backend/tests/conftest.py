@@ -43,7 +43,8 @@ def _clean_tables():
     conn.autocommit = True
     with conn.cursor() as cur:
         cur.execute(
-            "TRUNCATE gamification, alerts, active_breaks, daily_questionnaires, users CASCADE"
+            "TRUNCATE gamification, alerts, active_breaks, daily_questionnaires, pulse_surveys, shifts, "
+            "audit_logs, consents, users CASCADE"
         )
     conn.close()
 
@@ -61,7 +62,7 @@ def client():
 def make_user(client):
     """Register a collaborator and return (headers, user_json)."""
 
-    def _make(email="ana@example.com", password="password123"):
+    def _make(email="ana@example.com", password="password123", consent=True):
         r = client.post(
             "/api/auth/register",
             json={"email": email, "password": password, "full_name": "Ana Test"},
@@ -69,7 +70,10 @@ def make_user(client):
         assert r.status_code == 201, r.text
         login = client.post("/api/auth/login", data={"username": email, "password": password})
         assert login.status_code == 200, login.text
-        return {"Authorization": f"Bearer {login.json()['access_token']}"}, r.json()
+        headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+        if consent:
+            assert client.post("/api/privacy/consent", json={"granted": True}, headers=headers).status_code == 200
+        return headers, r.json()
 
     return _make
 

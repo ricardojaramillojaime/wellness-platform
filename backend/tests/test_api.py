@@ -71,17 +71,30 @@ def test_analytics_forbidden_for_collaborator(client, make_user):
     assert client.get("/api/reports/wellness-summary", headers=headers).status_code == 403
 
 
+HIGH = {"stress_level": 5, "fatigue_level": 5, "workload_level": 5, "emotional_state": 1}
+
+
 def test_analytics_counts_distinct_users(client, make_user, coordinator_headers):
-    h1, _ = make_user("a@example.com")
-    h2, _ = make_user("b@example.com")
-    client.post("/api/wellness/questionnaire", json={**GOOD, "stress_level": 5, "fatigue_level": 5, "workload_level": 5, "emotional_state": 1}, headers=h1)
-    client.post("/api/wellness/questionnaire", json=GOOD, headers=h2)
+    for i in range(5):
+        h, _ = make_user(f"u{i}@example.com")
+        client.post("/api/wellness/questionnaire", json=HIGH if i == 0 else GOOD, headers=h)
     m = client.get("/api/analytics/dashboard", headers=coordinator_headers).json()
     # only collaborators count as monitored employees (the coordinator is excluded)
-    assert m["active_today"] == 2 and m["high_risk_users"] == 1 and m["total_users"] == 2
+    assert m["active_today"] == 5 and m["high_risk_users"] == 1 and m["total_users"] == 5
+    assert m["insufficient_data"] is False
     t = client.get("/api/analytics/trend", headers=coordinator_headers).json()
-    assert t["risk_distribution"] == {"bajo": 0, "medio": 1, "alto": 1}
-    assert t["trend"][-1]["responses"] == 2
+    assert t["risk_distribution"] == {"bajo": 0, "medio": 4, "alto": 1}
+    assert t["trend"][-1]["responses"] == 5
+
+
+def test_small_groups_are_hidden(client, make_user, coordinator_headers):
+    for i in range(2):
+        h, _ = make_user(f"s{i}@example.com")
+        client.post("/api/wellness/questionnaire", json=GOOD, headers=h)
+    m = client.get("/api/analytics/dashboard", headers=coordinator_headers).json()
+    assert m["insufficient_data"] is True and m["average_stress"] is None and m["high_risk_users"] is None
+    t = client.get("/api/analytics/trend", headers=coordinator_headers).json()
+    assert t["trend"] == [] and t["risk_distribution"] == {"bajo": 0, "medio": 0, "alto": 0}
 
 
 def test_admin_cannot_see_health_analytics(client, admin_headers):

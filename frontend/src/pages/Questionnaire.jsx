@@ -19,7 +19,7 @@ export default function Questionnaire() {
     setLoading(true);
 
     try {
-      await api.post("/api/wellness/questionnaire", null, { params: formData });
+      await api.post("/api/wellness/questionnaire", formData);
       setSubmitted(true);
       setTimeout(() => navigate("/dashboard"), 2000);
     } catch (error) {

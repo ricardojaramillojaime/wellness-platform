@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../services/api";
+import { useAuth } from "../context/AuthContext";
 import "../index.css";
 
-export default function Login({ onLogin }) {
+export default function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -16,16 +17,7 @@ export default function Login({ onLogin }) {
     setError("");
 
     try {
-      const formData = new FormData();
-      formData.append("username", email);
-      formData.append("password", password);
-
-      const response = await api.post("/api/auth/login", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-
-      localStorage.setItem("token", response.data.access_token);
-      onLogin();
+      await login(email, password);
       navigate("/dashboard");
     } catch (err) {
       setError(err.response?.data?.detail || "Error al iniciar sesión");

@@ -1,3 +1,6 @@
+# Usage (from the docker/ folder):
+#   copy .env.example .env     # then fill in the values
+#   docker compose up --build
 services:
   postgres:
     image: postgres:15-alpine
@@ -5,11 +8,9 @@ services:
     environment:
       POSTGRES_DB: wellness_platform
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in docker/.env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
     networks:
       - wellness_network
     healthcheck:
@@ -18,43 +19,36 @@ services:
       timeout: 5s
       retries: 5
 
-  redis:
-    image: redis:7-alpine
-    container_name: wellness_redis
-    ports:
-      - "6379:6379"
-    networks:
-      - wellness_network
-
   backend:
     build:
       context: ../backend
       dockerfile: ../docker/Dockerfile.backend
     container_name: wellness_backend
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/wellness_platform
-      SECRET_KEY: tu-clave-secreta-cambiala-en-produccion
-      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/wellness_platform
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in docker/.env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in docker/.env}
     ports:
       - "8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_started
     volumes:
       - ../backend:/app
+      - ../scripts:/scripts:ro
     networks:
       - wellness_network
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    command: >
+      sh -c "alembic upgrade head &&
+             python /scripts/seed.py &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
 
   frontend:
     build:
       context: ../frontend
       dockerfile: ../docker/Dockerfile.frontend
     container_name: wellness_frontend
-    environment:
-      VITE_API_URL: http://backend:8000
     ports:
       - "3000:80"
     depends_on:

@@ -46,21 +46,21 @@ Commits: `chore: init repo`, `chore: cleanup and pin deps`, `feat(db): add alemb
 ## Fase 1 — Corregir lo construido
 **Objetivo:** cerrar bugs y huecos de seguridad; primeros tests.
 
-- [ ] **1.1** Esquemas Pydantic — `UserRegister`, `UserOut`, `QuestionnaireIn` (1–5), `QuestionnaireOut`, `BreakIn`, `BreakOut`
-- [ ] **1.2** Registro seguro — body JSON, sin `role` (siempre `colaborador`), contraseña ≥ 8 caracteres
-- [ ] **1.3** Gestión de roles — `PATCH /api/users/{id}/role` solo admin
-- [ ] **1.4** RBAC centralizado — dependencia `require_roles(...)`
-- [ ] **1.5** Cuestionario — body JSON validado, "hoy" en UTC
-- [ ] **1.6** Historial — serializado con `QuestionnaireOut`
-- [ ] **1.7** Analítica — conteos de usuarios distintos corregidos
-- [ ] **1.8** Health real — `/api/health` hace `SELECT 1`
-- [ ] **1.9** Configuración — `config.py` con pydantic-settings; `SECRET_KEY` obligatoria sin default inseguro
-- [ ] **1.10** AuthContext — sesión en contexto React (arregla logout)
-- [ ] **1.11** Interceptor 401 — cierra sesión y redirige a login
-- [ ] **1.12** API URL — `baseURL` relativo; proxy en Vite (dev) y nginx (Docker)
-- [ ] **1.13** Cuestionario (frontend) — envía JSON en body
+- [x] **1.1** Esquemas Pydantic — `UserRegister`, `UserOut`, `QuestionnaireIn` (1–5), `QuestionnaireOut`, `BreakIn`, `BreakOut`
+- [x] **1.2** Registro seguro — body JSON, sin `role` (siempre `colaborador`), contraseña ≥ 8 caracteres
+- [x] **1.3** Gestión de roles — `PATCH /api/users/{id}/role` solo admin
+- [x] **1.4** RBAC centralizado — dependencia `require_roles(...)`
+- [x] **1.5** Cuestionario — body JSON validado, "hoy" en UTC
+- [x] **1.6** Historial — serializado con `QuestionnaireOut`
+- [x] **1.7** Analítica — conteos de usuarios distintos corregidos
+- [x] **1.8** Health real — `/api/health` hace `SELECT 1`
+- [x] **1.9** Configuración — `config.py` con pydantic-settings; `SECRET_KEY` obligatoria sin default inseguro
+- [x] **1.10** AuthContext — sesión en contexto React (arregla logout)
+- [x] **1.11** Interceptor 401 — cierra sesión y redirige a login
+- [x] **1.12** API URL — `baseURL` relativo; proxy en Vite (dev) y nginx (Docker)
+- [x] **1.13** Cuestionario (frontend) — envía JSON en body
 - [ ] **1.14** Docker Compose — migraciones + seed al arrancar; secretos desde `.env`; quitar `VITE_API_URL`
-- [ ] **1.15** Tests — registro, login, registro sin rol, cuestionario válido/fuera de rango, doble envío diario, 403 en analítica
+- [x] **1.15** Tests — registro, login, registro sin rol, cuestionario válido/fuera de rango, doble envío diario, 403 en analítica
 
 Commits: uno por tarea o grupo (`fix(auth):`, `fix(wellness):`, `refactor(frontend):`, `test:`)
 

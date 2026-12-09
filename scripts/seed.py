@@ -8,6 +8,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "backend"))
+sys.path.insert(0, os.getcwd())  # inside Docker the app lives in the working dir
 
 from app.database import SessionLocal  # noqa: E402
 from app.models import User  # noqa: E402

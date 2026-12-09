@@ -27,17 +27,17 @@
 ## Fase 0 — Base del proyecto
 **Objetivo:** repo versionado, limpio y con BD reproducible.
 
-- [ ] **0.1** Inicializar git — `git init` + commit del estado actual como respaldo
-- [ ] **0.2** `.gitignore` — venv, `.env`, node_modules, `__pycache__`, dist
-- [ ] **0.3** `.env.example` — variables de backend y frontend sin valores reales (uno por servicio)
-- [ ] **0.4** Limpieza — borrar `backend/app/requirements.txt`, `package-lock.json` raíz, `ml/predict.py` y `services/reports.py` vacíos
-- [ ] **0.5** Scripts de arranque — `scripts/start-dev.ps1` (backend + frontend local); quitar `.bat`/`.sh` vacíos
-- [ ] **0.6** VS Code — ruta del intérprete para Windows (`backend/venv/Scripts/python.exe`)
-- [ ] **0.7** Dependencias — fijar `bcrypt`, añadir `alembic`, `pytest`, `httpx`; quitar no usadas (redis, sklearn, pandas, reportlab)
-- [ ] **0.8** Python — unificar en 3.11 (venv + Dockerfile)
-- [ ] **0.9** Alembic — migración inicial con las 5 tablas, CHECKs y unicidad diaria correcta
-- [ ] **0.10** Eliminar `init.sql` y `create_all` — BD gestionada solo por migraciones
-- [ ] **0.11** Seed — `scripts/seed.py` crea admin con contraseña desde `.env`
+- [x] **0.1** Inicializar git — `git init` + commit del estado actual como respaldo
+- [x] **0.2** `.gitignore` — venv, `.env`, node_modules, `__pycache__`, dist
+- [x] **0.3** `.env.example` — variables de backend y frontend sin valores reales (uno por servicio)
+- [x] **0.4** Limpieza — borrar `backend/app/requirements.txt`, `package-lock.json` raíz, `ml/predict.py` y `services/reports.py` vacíos
+- [x] **0.5** Scripts de arranque — `scripts/start-dev.ps1` (backend + frontend local); quitar `.bat`/`.sh` vacíos
+- [x] **0.6** VS Code — ruta del intérprete para Windows (`backend/venv/Scripts/python.exe`)
+- [x] **0.7** Dependencias — fijar `bcrypt`, añadir `alembic`, `pytest`, `httpx`; quitar no usadas (redis, sklearn, pandas, reportlab)
+- [x] **0.8** Python — unificar en 3.11 (venv + Dockerfile)
+- [x] **0.9** Alembic — migración inicial con las 5 tablas, CHECKs y unicidad diaria correcta
+- [x] **0.10** Eliminar `init.sql` y `create_all` — BD gestionada solo por migraciones
+- [x] **0.11** Seed — `scripts/seed.py` crea admin con contraseña desde `.env`
 
 Commits: `chore: init repo`, `chore: cleanup and pin deps`, `feat(db): add alembic migrations`, `chore: add seed script`
 

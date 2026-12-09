@@ -1,4 +1,4 @@
-# Secrets
+﻿# Secrets
 .env
 .env.*
 !.env.example
@@ -21,8 +21,6 @@ dist/
 Thumbs.db
 
 # Local AI tooling
-.claude/
-CLAUDE.md
 
 # Planning documents (keep out of the public repo)
 *.docx

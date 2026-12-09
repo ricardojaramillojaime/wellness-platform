@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
+import ConsentGate from "../components/ConsentGate";
 import { Card, PageHeader, RiskBadge, btnPrimary } from "../components/ui";
 
 const QUESTIONS = [
@@ -10,7 +11,7 @@ const QUESTIONS = [
   { key: "workload_level", label: "Carga laboral", low: "Ligera", high: "Excesiva" },
 ];
 
-export default function Questionnaire() {
+function QuestionnaireForm() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
@@ -90,5 +91,13 @@ export default function Questionnaire() {
         </form>
       </Card>
     </>
+  );
+}
+
+export default function Questionnaire() {
+  return (
+    <ConsentGate>
+      <QuestionnaireForm />
+    </ConsentGate>
   );
 }

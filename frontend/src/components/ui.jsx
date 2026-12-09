@@ -10,6 +10,7 @@ export const ROLE_LABEL = {
   colaborador: "Empleado",
   coordinador: "Coordinador",
   gerente: "Gerente",
+  profesional_sst: "Profesional SST",
   admin: "Administrador",
 };
 

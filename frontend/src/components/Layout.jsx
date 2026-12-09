@@ -3,28 +3,41 @@ import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ROLE_LABEL } from "./ui";
 
+const PROFILE = { to: "/perfil", label: "Mi perfil", icon: "👤" };
+const COMPLIANCE = { to: "/cumplimiento", label: "Cumplimiento", icon: "✅" };
+
 const NAV = {
   colaborador: [
     { to: "/inicio", label: "Inicio", icon: "🏠" },
     { to: "/cuestionario", label: "Cuestionario diario", icon: "📝" },
+    { to: "/pulso", label: "Pulso semanal", icon: "💓" },
     { to: "/pausas", label: "Pausas activas", icon: "🧘" },
-    { to: "/perfil", label: "Mi perfil", icon: "👤" },
+    { to: "/turno", label: "Mi turno", icon: "🕒" },
+    { to: "/ayuda", label: "Ayuda", icon: "🆘" },
+    { to: "/privacidad", label: "Privacidad", icon: "🔒" },
+    PROFILE,
   ],
   coordinador: [
     { to: "/inicio", label: "Panel del equipo", icon: "📊" },
-    { to: "/perfil", label: "Mi perfil", icon: "👤" },
+    { to: "/turnos", label: "Turnos del equipo", icon: "🕒" },
+    COMPLIANCE,
+    PROFILE,
   ],
   gerente: [
-    { to: "/inicio", label: "Panel del equipo", icon: "📊" },
-    { to: "/perfil", label: "Mi perfil", icon: "👤" },
+    { to: "/inicio", label: "Panel gerencial", icon: "📊" },
+    { to: "/turnos", label: "Turnos del equipo", icon: "🕒" },
+    COMPLIANCE,
+    PROFILE,
   ],
+  profesional_sst: [{ to: "/inicio", label: "Casos y alertas", icon: "🩺" }, COMPLIANCE, PROFILE],
   admin: [
     { to: "/inicio", label: "Resumen", icon: "🏠" },
     { to: "/usuarios", label: "Usuarios y roles", icon: "👥" },
-    { to: "/perfil", label: "Mi perfil", icon: "👤" },
+    { to: "/auditoria", label: "Auditoría", icon: "📜" },
+    COMPLIANCE,
+    PROFILE,
   ],
 };
-
 export default function Layout() {
   const { user, logout } = useAuth();
   const items = NAV[user.role] || NAV.colaborador;
@@ -36,7 +49,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen bg-slate-50 md:flex">
-      <aside className="border-b border-slate-200 bg-white md:fixed md:inset-y-0 md:w-64 md:border-b-0 md:border-r">
+      <aside className="border-b border-slate-200 bg-white md:fixed md:inset-y-0 md:w-64 md:overflow-y-auto md:border-b-0 md:border-r">
         <div className="flex items-center gap-2 px-5 py-4">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-lg text-white">
             ♥

@@ -21,13 +21,19 @@ export default function EmployeeHome() {
   const [summary, setSummary] = useState(null);
   const [history, setHistory] = useState([]);
   const [points, setPoints] = useState(null);
+  const [shift, setShift] = useState(null);
+  const [pulse, setPulse] = useState(null);
 
   useEffect(() => {
     Promise.all([
       api.get("/api/wellness/summary"),
       api.get("/api/wellness/questionnaire/history"),
       api.get("/api/gamification/profile"),
-    ]).then(([s, h, g]) => {
+      api.get("/api/shifts/me"),
+      api.get("/api/wellness/pulse/latest"),
+    ]).then(([s, h, g, sh, p]) => {
+      setShift(sh.data);
+      setPulse(p.data);
       setSummary(s.data);
       setHistory(
         [...h.data].reverse().slice(-14).map((q) => ({
@@ -41,7 +47,8 @@ export default function EmployeeHome() {
     });
   }, []);
 
-  if (!summary || !points) return <Spinner />;
+  if (!summary || !points || !shift || !pulse) return <Spinner />;
+  const needsBreak = summary.breaks_completed_today < DAILY_BREAK_GOAL;
 
   return (
     <>
@@ -49,6 +56,20 @@ export default function EmployeeHome() {
         title={`Hola, ${user.full_name.split(" ")[0]} 👋`}
         subtitle="Así va tu bienestar hoy. Tus respuestas son personales y confidenciales."
       />
+
+      {shift.days.length > 0 && (
+        <p
+          className={`mb-4 rounded-xl px-4 py-3 text-sm ${
+            shift.on_shift && needsBreak ? "bg-teal-50 text-teal-800" : "bg-slate-100 text-slate-500"
+          }`}
+        >
+          {shift.on_shift
+            ? needsBreak
+              ? "⏰ Estás en turno: es un buen momento para tu pausa activa."
+              : "✅ Ya cumpliste tus pausas de hoy. ¡Bien hecho!"
+            : "🌙 Estás fuera de turno: no recibirás recordatorios (Ley 2191/2022)."}
+        </p>
+      )}
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card title="Cuestionario de hoy">
@@ -97,6 +118,15 @@ export default function EmployeeHome() {
           </p>
         </Card>
       </div>
+
+      <Card title="Pulso semanal WHO-5" subtitle="Cómo te has sentido estas últimas semanas" className="mt-4"
+        action={<Link to="/pulso" className="text-sm font-semibold text-teal-700">{pulse.answered_this_week ? "Ver resultado →" : "Responder →"}</Link>}>
+        {pulse.latest ? (
+          <p className="text-sm text-slate-600">Último índice: <b className="text-slate-900">{pulse.latest.score_pct}/100</b></p>
+        ) : (
+          <p className="text-sm text-slate-400">Aún no has respondido el pulso. Son 5 preguntas.</p>
+        )}
+      </Card>
 
       <Card title="Tu evolución" subtitle="Últimos 14 registros (1 = bajo, 5 = alto)" className="mt-4">
         {history.length < 2 ? (

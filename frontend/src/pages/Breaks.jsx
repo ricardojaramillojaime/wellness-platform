@@ -3,8 +3,11 @@ import api from "../services/api";
 import { Card, PageHeader, btnGhost, btnPrimary } from "../components/ui";
 
 const CATALOG = [
-  { type: "estiramiento", icon: "🤸", title: "Estiramiento", minutes: 10, text: "Cuello, hombros, muñecas y espalda. Hazlo de pie, sin forzar." },
-  { type: "visual", icon: "👀", title: "Descanso visual", minutes: 5, text: "Aparta la vista de la pantalla y enfoca un punto lejano; parpadea con calma." },
+  { type: "voz", icon: "🗣️", title: "Descanso de voz", minutes: 5, text: "Silencio vocal, toma agua tibia y haz un bostezo suave para relajar la garganta." },
+  { type: "auditiva", icon: "🎧", title: "Descanso de diadema", minutes: 5, text: "Quítate la diadema, masajea suavemente las orejas y descansa en silencio." },
+  { type: "visual", icon: "👀", title: "Descanso visual (20-20-20)", minutes: 5, text: "Cada 20 minutos mira algo a 6 metros durante 20 segundos; parpadea con calma." },
+  { type: "munecas", icon: "✋", title: "Manos y muñecas", minutes: 5, text: "Rota las muñecas, abre y cierra los dedos y estira antebrazos. Previene el túnel del carpo." },
+  { type: "estiramiento", icon: "🤸", title: "Cuello, hombros y espalda", minutes: 10, text: "Levántate y estira cuello, hombros y espalda. Sin forzar ni rebotar." },
   { type: "respiracion", icon: "🌬️", title: "Respiración guiada", minutes: 5, text: "Inhala 4 s, sostén 4 s, exhala 6 s. Repite con los ojos cerrados." },
   { type: "mental", icon: "🧠", title: "Pausa mental", minutes: 10, text: "Desconecta: camina, toma agua o escucha una canción. Sin pantallas." },
 ];
@@ -65,7 +68,7 @@ export default function Breaks() {
     <>
       <PageHeader
         title="Pausas activas"
-        subtitle="Cuida tu cuerpo y tu mente. Se recomiendan 2 pausas de 10–15 minutos al día."
+        subtitle="Pausas pensadas para el trabajo en call center. Meta: 2 al día (Res. 1843/2025)."
       />
       {error && <p className="mb-4 rounded-xl bg-rose-50 px-4 py-2 text-sm text-rose-700">{error}</p>}
 

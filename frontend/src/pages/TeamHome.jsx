@@ -51,10 +51,16 @@ export default function TeamHome() {
     <>
       <PageHeader
         title={user.role === "gerente" ? "Panel gerencial" : "Panel del equipo"}
-        subtitle="Datos agregados del equipo. Nunca se muestran respuestas individuales."
+        subtitle="Datos agregados de grupos de 5 o más personas. Nunca se muestran respuestas individuales."
       />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {(metrics.insufficient_data || data.insufficient_data) && (
+        <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Hay menos de {metrics.min_group} personas con respuestas en el periodo: por privacidad (k-anonimato) se ocultan los
+          promedios y distribuciones.
+        </p>
+      )}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <Stat label="Empleados activos" value={metrics.total_users} />
         <Stat
           label="Respondieron hoy"
@@ -62,13 +68,14 @@ export default function TeamHome() {
           hint={`${participation}% de participación`}
           tone="teal"
         />
-        <Stat label="Con riesgo alto hoy" value={metrics.high_risk_users} tone="rose" />
+        <Stat label="Con riesgo alto hoy" value={metrics.high_risk_users ?? "—"} tone="rose" />
         <Stat
           label="Estrés promedio"
-          value={metrics.average_stress}
-          hint={`Fatiga ${metrics.average_fatigue} / 5`}
+          value={metrics.average_stress ?? "—"}
+          hint={`Fatiga ${metrics.average_fatigue ?? "—"} / 5`}
           tone="amber"
         />
+        <Stat label="Bienestar WHO-5" value={data.wellbeing_pct ?? "—"} hint="Índice semanal, 0–100" tone="teal" />
       </div>
 
       <Card title="Tendencia del equipo" subtitle="Promedio diario, últimos 14 días" className="mt-4">

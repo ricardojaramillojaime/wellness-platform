@@ -9,6 +9,13 @@ import Questionnaire from "./pages/Questionnaire";
 import Breaks from "./pages/Breaks";
 import Profile from "./pages/Profile";
 import AdminUsers from "./pages/AdminUsers";
+import AdminAudit from "./pages/AdminAudit";
+import Pulse from "./pages/Pulse";
+import Privacy from "./pages/Privacy";
+import Help from "./pages/Help";
+import MyShift from "./pages/MyShift";
+import TeamShifts from "./pages/TeamShifts";
+import Compliance from "./pages/Compliance";
 
 function Protected() {
   const { isAuthenticated, user, loading } = useAuth();
@@ -53,6 +60,16 @@ function AppRoutes() {
               <AdminUsers />
             </RoleOnly>
           }
+        />
+        <Route path="/pulso" element={<RoleOnly roles={["colaborador"]}><Pulse /></RoleOnly>} />
+        <Route path="/turno" element={<RoleOnly roles={["colaborador"]}><MyShift /></RoleOnly>} />
+        <Route path="/ayuda" element={<RoleOnly roles={["colaborador"]}><Help /></RoleOnly>} />
+        <Route path="/privacidad" element={<RoleOnly roles={["colaborador"]}><Privacy /></RoleOnly>} />
+        <Route path="/turnos" element={<RoleOnly roles={["coordinador", "gerente"]}><TeamShifts /></RoleOnly>} />
+        <Route path="/auditoria" element={<RoleOnly roles={["admin"]}><AdminAudit /></RoleOnly>} />
+        <Route
+          path="/cumplimiento"
+          element={<RoleOnly roles={["coordinador", "gerente", "profesional_sst", "admin"]}><Compliance /></RoleOnly>}
         />
         <Route path="/perfil" element={<Profile />} />
       </Route>

@@ -17,7 +17,7 @@
 | Ley 1355 de 2009 + fallo Corte 2025 | Pausas activas sin vulnerar libertad de conciencia | Alternativas de pausa; gamificación sin castigo |
 | Protocolo MinSalud | Pausas de 10–15 min, ~2 veces al día | Valores por defecto |
 | Ley 2191 de 2022 | Desconexión laboral; no requerimientos fuera de jornada | Notificaciones solo dentro del turno |
-| Ley 2466 de 2025 | Jornada máx. 8 h/día y 42 h/semana; pausas activas ≠ intermedio de descanso (Circular 101/2025) | Modelo de turnos |
+| Ley 2101 de 2021 | Jornada máx. 42 h/semana, en vigor desde julio de 2026 (la fecha exacta, por verificar) | Control de 42 h en turnos |
 | Ley de IA | No aprobada a nov. 2026; proyectos en trámite con clasificación por riesgo | Diseñar ML como "alto riesgo" |
 
 ⚠️ Fuentes mayormente secundarias; verificar textos oficiales antes de citarlos formalmente.
@@ -68,43 +68,43 @@ Commits: uno por tarea o grupo (`fix(auth):`, `fix(wellness):`, `refactor(fronte
 
 ## Fase 2 — Privacidad desde el diseño (Ley 1581 · Res. 2764)
 
-- [ ] **2.1** Rol `profesional_sst` — modelo + migración
-- [ ] **2.2** Matriz de permisos — colaborador: lo suyo · coordinador/gerente: agregados · profesional SST: individuales · admin: usuarios y roles **sin datos de salud**
-- [ ] **2.3** Consentimiento — modelo `Consent` (versión, fecha, IP, estado); pantalla previa al primer cuestionario; si no acepta, se bloquea solo el cuestionario
-- [ ] **2.4** Revocar consentimiento — desde el perfil
-- [ ] **2.5** Política de datos — página `/privacidad` (finalidad, responsable, derechos)
-- [ ] **2.6** Exportar mis datos — `GET /api/me/data/export` (JSON)
-- [ ] **2.7** Eliminar mis datos — `DELETE /api/me/data` (borra/anonimiza datos de salud)
-- [ ] **2.8** Auditoría — `AuditLog` de accesos a datos individuales + vista admin
-- [ ] **2.9** k-anonimato — agregados solo con grupos ≥ 5; si no, "datos insuficientes"
-- [ ] **2.10** Aviso legal — banner + README: "complementaria, no sustituye la batería (Res. 2764)"
-- [ ] **2.11** Tests — permisos por rol, consentimiento, exportación/borrado
+- [x] **2.1** Rol `profesional_sst` — modelo + migración
+- [x] **2.2** Matriz de permisos — colaborador: lo suyo · coordinador/gerente: agregados · profesional SST: individuales · admin: usuarios y roles **sin datos de salud**
+- [x] **2.3** Consentimiento — modelo `Consent` (versión, fecha, IP, estado); pantalla previa al primer cuestionario; si no acepta, se bloquea solo el cuestionario
+- [x] **2.4** Revocar consentimiento — desde el perfil
+- [x] **2.5** Política de datos — página `/privacidad` (finalidad, responsable, derechos)
+- [x] **2.6** Exportar mis datos — `GET /api/me/data/export` (JSON)
+- [x] **2.7** Eliminar mis datos — `DELETE /api/me/data` (borra/anonimiza datos de salud)
+- [x] **2.8** Auditoría — `AuditLog` de accesos a datos individuales + vista admin
+- [x] **2.9** k-anonimato — agregados solo con grupos ≥ 5; si no, "datos insuficientes"
+- [x] **2.10** Aviso legal — banner + README: "complementaria, no sustituye la batería (Res. 2764)"
+- [x] **2.11** Tests — permisos por rol, consentimiento, exportación/borrado
 
 ---
 
 ## Fase 3 — Núcleo funcional (Ley 2460 · Res. 1843 · Ley 2191 · Ley 2466)
 
 - [ ] **3.1** Equipos — modelo `Team`; cada usuario pertenece a uno
-- [ ] **3.2** Turnos — modelo `Shift` (días y horas) por usuario o equipo
-- [ ] **3.3** Desconexión — recordatorios/alertas al trabajador solo dentro del turno
-- [ ] **3.4** Catálogo de pausas — estiramiento, visual, respiración, mental; 10–15 min con instrucciones
-- [ ] **3.5** Flujo de pausas — programar → iniciar → completar, con registro de cumplimiento
-- [ ] **3.6** Recordatorios — notificaciones in-app dentro del turno
-- [ ] **3.7** Alertas — riesgo alto (o 3 días seguidos en medio) → `Alert` al profesional SST
-- [ ] **3.8** Casos — modelo `Case`: abierto → seguimiento → cerrado, notas confidenciales
+- [x] **3.2** Turnos — modelo `Shift` (días y horas) por usuario o equipo
+- [x] **3.3** Desconexión — recordatorios/alertas al trabajador solo dentro del turno
+- [x] **3.4** Catálogo de pausas — estiramiento, visual, respiración, mental; 10–15 min con instrucciones
+- [x] **3.5** Flujo de pausas — programar → iniciar → completar, con registro de cumplimiento
+- [x] **3.6** Recordatorios — notificaciones in-app dentro del turno
+- [x] **3.7** Alertas — riesgo alto (o 3 días seguidos en medio) → `Alert` al profesional SST
+- [x] **3.8** Casos — modelo `Case`: abierto → seguimiento → cerrado, notas confidenciales
 - [ ] **3.9** Plan de intervención — acciones por equipo con responsable, fecha y estado
-- [ ] **3.10** Recursos de ayuda — líneas de atención verificadas + primeros auxilios psicológicos
-- [ ] **3.11** Dashboard colaborador — historial 30 días, pausas del día, recursos
-- [ ] **3.12** Dashboard coordinador — agregados por equipo, tendencias, cumplimiento de pausas
-- [ ] **3.13** Panel SST — alertas, casos, planes de intervención
-- [ ] **3.14** Tests — alertas, desconexión, flujo de casos
+- [x] **3.10** Recursos de ayuda — líneas de atención verificadas + primeros auxilios psicológicos
+- [x] **3.11** Dashboard colaborador — historial 30 días, pausas del día, recursos
+- [x] **3.12** Dashboard coordinador — agregados por equipo, tendencias, cumplimiento de pausas
+- [x] **3.13** Panel SST — alertas, casos, planes de intervención
+- [x] **3.14** Tests — alertas, desconexión, flujo de casos
 
 ---
 
 ## Fase 4 — Valor agregado
 
-- [ ] **4.1** Gamificación — puntos por cuestionario y pausa, niveles, insignias; sin ranking público ni penalizaciones
-- [ ] **4.2** Reportes PDF — informe agregado por equipo/periodo (evidencia SG-SST/ARL)
+- [x] **4.1** Gamificación — puntos por cuestionario y pausa, niveles, insignias; sin ranking público ni penalizaciones
+- [x] **4.2** Reportes PDF — informe agregado por equipo/periodo (evidencia SG-SST/ARL)
 - [ ] **4.3** Datos sintéticos — generador: 50 usuarios, 90 días de historia
 - [ ] **4.4** Modelo ML — regresión logística: riesgo de deterioro a 7 días (datos sintéticos)
 - [ ] **4.5** Explicabilidad — factores que más pesan en cada predicción

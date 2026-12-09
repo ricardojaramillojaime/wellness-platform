@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+
+# Editors / OS
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local AI tooling
+.claude/
+CLAUDE.md
+
+# Planning documents (keep out of the public repo)
+*.docx

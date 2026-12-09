@@ -10,6 +10,6 @@ router = APIRouter()
 
 @router.get("/wellness-summary")
 def generate_wellness_report(
-    _: User = Depends(require_roles("admin", "gerente", "coordinador")),
+    _: User = Depends(require_roles("gerente", "coordinador")),
 ):
     return {"message": "Reporte generado exitosamente"}

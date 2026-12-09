@@ -18,7 +18,7 @@ export default function Login() {
 
     try {
       await login(email, password);
-      navigate("/dashboard");
+      navigate("/inicio");
     } catch (err) {
       setError(err.response?.data?.detail || "Error al iniciar sesión");
     } finally {

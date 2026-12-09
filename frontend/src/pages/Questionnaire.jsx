@@ -1,13 +1,21 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
+import { Card, PageHeader, RiskBadge, btnPrimary } from "../components/ui";
+
+const QUESTIONS = [
+  { key: "stress_level", label: "Nivel de estrés", low: "Tranquilo", high: "Muy estresado" },
+  { key: "fatigue_level", label: "Nivel de fatiga", low: "Descansado", high: "Agotado" },
+  { key: "emotional_state", label: "Estado emocional", low: "Muy bajo", high: "Muy bien" },
+  { key: "workload_level", label: "Carga laboral", low: "Ligera", high: "Excesiva" },
+];
 
 export default function Questionnaire() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-
-  const [formData, setFormData] = useState({
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const [values, setValues] = useState({
     stress_level: 3,
     fatigue_level: 3,
     emotional_state: 3,
@@ -17,143 +25,70 @@ export default function Questionnaire() {
   async function handleSubmit(e) {
     e.preventDefault();
     setLoading(true);
-
+    setError("");
     try {
-      await api.post("/api/wellness/questionnaire", formData);
-      setSubmitted(true);
-      setTimeout(() => navigate("/dashboard"), 2000);
-    } catch (error) {
-      alert(error.response?.data?.detail || "Error al enviar");
+      const { data } = await api.post("/api/wellness/questionnaire", values);
+      setResult(data);
+    } catch (err) {
+      setError(err.response?.data?.detail || "No se pudo enviar el cuestionario");
     } finally {
       setLoading(false);
     }
   }
 
-  if (submitted) {
+  if (result) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-green-100">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-green-800">
-            ¡Cuestionario Completado!
-          </h2>
-          <p className="text-green-600 mt-2">Redirigiendo...</p>
-        </div>
-      </div>
+      <>
+        <PageHeader title="¡Gracias por responder!" />
+        <Card className="text-center">
+          <p className="mb-3 text-sm text-slate-500">Tu resultado de hoy</p>
+          <RiskBadge category={result.risk_category} />
+          <p className="mt-4 text-sm text-slate-500">
+            {result.risk_category === "alto"
+              ? "Hoy te sientes cargado. Considera hacer una pausa activa y hablar con tu coordinador si lo necesitas."
+              : "Sigue cuidándote: una pausa activa al día marca la diferencia."}
+          </p>
+          <div className="mt-6">
+            <button className={btnPrimary} onClick={() => navigate("/inicio")}>
+              Volver al inicio
+            </button>
+          </div>
+        </Card>
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12">
-      <div className="max-w-2xl mx-auto bg-white rounded-lg shadow p-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">
-          Cuestionario Diario
-        </h1>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Nivel de Estrés (1-5)
-            </label>
-            <input
-              type="range"
-              min="1"
-              max="5"
-              value={formData.stress_level}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  stress_level: parseInt(e.target.value),
-                })
-              }
-              className="w-full"
-            />
-            <p className="text-center text-sm text-gray-600">
-              {formData.stress_level}
-            </p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Nivel de Fatiga (1-5)
-            </label>
-            <input
-              type="range"
-              min="1"
-              max="5"
-              value={formData.fatigue_level}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  fatigue_level: parseInt(e.target.value),
-                })
-              }
-              className="w-full"
-            />
-            <p className="text-center text-sm text-gray-600">
-              {formData.fatigue_level}
-            </p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Estado Emocional (1-5)
-            </label>
-            <input
-              type="range"
-              min="1"
-              max="5"
-              value={formData.emotional_state}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  emotional_state: parseInt(e.target.value),
-                })
-              }
-              className="w-full"
-            />
-            <p className="text-center text-sm text-gray-600">
-              {formData.emotional_state}
-            </p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Carga Laboral (1-5)
-            </label>
-            <input
-              type="range"
-              min="1"
-              max="5"
-              value={formData.workload_level}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  workload_level: parseInt(e.target.value),
-                })
-              }
-              className="w-full"
-            />
-            <p className="text-center text-sm text-gray-600">
-              {formData.workload_level}
-            </p>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 px-4 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50"
-          >
-            {loading ? "Enviando..." : "Enviar Cuestionario"}
+    <>
+      <PageHeader title="Cuestionario diario" subtitle="¿Cómo te sientes hoy? Solo tú ves tus respuestas individuales." />
+      <Card>
+        <form onSubmit={handleSubmit} className="space-y-7">
+          {QUESTIONS.map((q) => (
+            <div key={q.key}>
+              <div className="flex items-baseline justify-between">
+                <label className="font-medium text-slate-800">{q.label}</label>
+                <span className="text-lg font-bold text-teal-600">{values[q.key]}</span>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="5"
+                value={values[q.key]}
+                onChange={(e) => setValues({ ...values, [q.key]: Number(e.target.value) })}
+                className="mt-2 w-full accent-teal-600"
+              />
+              <div className="flex justify-between text-xs text-slate-400">
+                <span>{q.low}</span>
+                <span>{q.high}</span>
+              </div>
+            </div>
+          ))}
+          {error && <p className="rounded-xl bg-rose-50 px-4 py-2 text-sm text-rose-700">{error}</p>}
+          <button type="submit" disabled={loading} className={`${btnPrimary} w-full py-3`}>
+            {loading ? "Enviando…" : "Enviar cuestionario"}
           </button>
         </form>
-
-        <button
-          onClick={() => navigate("/dashboard")}
-          className="mt-4 w-full py-2 text-gray-600 hover:text-gray-800"
-        >
-          Volver al Dashboard
-        </button>
-      </div>
-    </div>
+      </Card>
+    </>
   );
 }

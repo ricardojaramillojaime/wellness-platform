@@ -75,17 +75,29 @@ def make_user(client):
 
 
 @pytest.fixture()
-def admin_headers(client, make_user):
-    """Promote a fresh user to admin directly in the DB and log in again."""
+def headers_for_role(client, make_user):
+    """Return a function that creates a user with the given role and its auth headers."""
     from app.database import SessionLocal
     from app.models import User
 
-    _, user = make_user("admin@example.com")
-    db = SessionLocal()
-    db.query(User).filter(User.email == "admin@example.com").update({"role": "admin"})
-    db.commit()
-    db.close()
-    login = client.post(
-        "/api/auth/login", data={"username": "admin@example.com", "password": "password123"}
-    )
-    return {"Authorization": f"Bearer {login.json()['access_token']}"}
+    def _make(role):
+        email = f"{role}@example.com"
+        make_user(email)
+        db = SessionLocal()
+        db.query(User).filter(User.email == email).update({"role": role})
+        db.commit()
+        db.close()
+        login = client.post("/api/auth/login", data={"username": email, "password": "password123"})
+        return {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    return _make
+
+
+@pytest.fixture()
+def admin_headers(headers_for_role):
+    return headers_for_role("admin")
+
+
+@pytest.fixture()
+def coordinator_headers(headers_for_role):
+    return headers_for_role("coordinador")

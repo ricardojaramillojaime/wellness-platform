@@ -71,13 +71,58 @@ def test_analytics_forbidden_for_collaborator(client, make_user):
     assert client.get("/api/reports/wellness-summary", headers=headers).status_code == 403
 
 
-def test_analytics_counts_distinct_users(client, make_user, admin_headers):
+def test_analytics_counts_distinct_users(client, make_user, coordinator_headers):
     h1, _ = make_user("a@example.com")
     h2, _ = make_user("b@example.com")
     client.post("/api/wellness/questionnaire", json={**GOOD, "stress_level": 5, "fatigue_level": 5, "workload_level": 5, "emotional_state": 1}, headers=h1)
     client.post("/api/wellness/questionnaire", json=GOOD, headers=h2)
-    m = client.get("/api/analytics/dashboard", headers=admin_headers).json()
-    assert m["active_today"] == 2 and m["high_risk_users"] == 1 and m["total_users"] == 3
+    m = client.get("/api/analytics/dashboard", headers=coordinator_headers).json()
+    # only collaborators count as monitored employees (the coordinator is excluded)
+    assert m["active_today"] == 2 and m["high_risk_users"] == 1 and m["total_users"] == 2
+    t = client.get("/api/analytics/trend", headers=coordinator_headers).json()
+    assert t["risk_distribution"] == {"bajo": 0, "medio": 1, "alto": 1}
+    assert t["trend"][-1]["responses"] == 2
+
+
+def test_admin_cannot_see_health_analytics(client, admin_headers):
+    assert client.get("/api/analytics/dashboard", headers=admin_headers).status_code == 403
+    assert client.get("/api/analytics/trend", headers=admin_headers).status_code == 403
+
+
+def test_admin_lists_and_deactivates_users(client, make_user, admin_headers):
+    _, user = make_user("e@example.com")
+    users = client.get("/api/users", headers=admin_headers)
+    assert users.status_code == 200 and len(users.json()) == 2
+    off = client.patch(f"/api/users/{user['id']}/status", json={"is_active": False}, headers=admin_headers)
+    assert off.json()["is_active"] is False
+    login = client.post("/api/auth/login", data={"username": "e@example.com", "password": "password123"})
+    assert login.status_code == 403
+
+
+def test_collaborator_cannot_list_users(client, make_user):
+    headers, _ = make_user()
+    assert client.get("/api/users", headers=headers).status_code == 403
+
+
+def test_break_flow_summary_and_points(client, make_user):
+    headers, _ = make_user()
+    b = client.post("/api/wellness/breaks", json={"break_type": "respiracion", "duration_minutes": 5}, headers=headers).json()
+    s = client.get("/api/wellness/summary", headers=headers).json()
+    assert s["breaks_today"] == 1 and s["breaks_completed_today"] == 0 and s["answered_today"] is False
+    done = client.post(f"/api/wellness/breaks/{b['id']}/complete", headers=headers)
+    assert done.status_code == 200 and done.json()["completed"] is True
+    assert client.post(f"/api/wellness/breaks/{b['id']}/complete", headers=headers).status_code == 400
+    client.post("/api/wellness/questionnaire", json=GOOD, headers=headers)
+    g = client.get("/api/gamification/profile", headers=headers).json()
+    assert g["total_points"] == 15 and g["level"] == 1
+    assert {x["id"] for x in g["badges"]} == {"first_checkin", "first_break"}
+
+
+def test_cannot_complete_someone_elses_break(client, make_user):
+    h1, _ = make_user("one@example.com")
+    h2, _ = make_user("two@example.com")
+    b = client.post("/api/wellness/breaks", json={"break_type": "visual"}, headers=h1).json()
+    assert client.post(f"/api/wellness/breaks/{b['id']}/complete", headers=h2).status_code == 404
 
 
 def test_only_admin_changes_roles(client, make_user, admin_headers):

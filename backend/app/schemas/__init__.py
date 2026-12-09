@@ -27,8 +27,17 @@ class UserOut(BaseModel):
     department: str | None = None
 
 
+class UserAdminOut(UserOut):
+    is_active: bool
+    created_at: datetime | None = None
+
+
 class RoleUpdate(BaseModel):
     role: Role
+
+
+class StatusUpdate(BaseModel):
+    is_active: bool
 
 
 class QuestionnaireIn(BaseModel):
@@ -63,4 +72,6 @@ class BreakOut(BaseModel):
     break_type: str
     duration_minutes: int
     completed: bool
+    points_earned: int | None = None
     scheduled_at: datetime | None
+    completed_at: datetime | None = None

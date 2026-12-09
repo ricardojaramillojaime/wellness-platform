@@ -5,6 +5,14 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem("token"));
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(!!localStorage.getItem("token"));
+
+  const logout = useCallback(() => {
+    localStorage.removeItem("token");
+    setToken(null);
+    setUser(null);
+  }, []);
 
   const login = useCallback(async (email, password) => {
     const body = new URLSearchParams({ username: email, password });
@@ -12,12 +20,8 @@ export function AuthProvider({ children }) {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
     });
     localStorage.setItem("token", data.access_token);
+    setLoading(true);
     setToken(data.access_token);
-  }, []);
-
-  const logout = useCallback(() => {
-    localStorage.removeItem("token");
-    setToken(null);
   }, []);
 
   useEffect(() => {
@@ -25,8 +29,27 @@ export function AuthProvider({ children }) {
     return () => setUnauthorizedHandler(null);
   }, [logout]);
 
+  // Load the profile (and therefore the role) whenever there is a token.
+  useEffect(() => {
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    api
+      .get("/api/auth/me")
+      .then(({ data }) => !cancelled && setUser(data))
+      .catch(() => !cancelled && logout())
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [token, logout]);
+
   return (
-    <AuthContext.Provider value={{ isAuthenticated: !!token, login, logout }}>
+    <AuthContext.Provider
+      value={{ isAuthenticated: !!token, user, loading, login, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

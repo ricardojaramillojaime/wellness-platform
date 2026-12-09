@@ -1,63 +1,64 @@
-"""
-Módulo de Autenticación y Autorización
-"""
+"""Authentication: register, login, current user."""
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from datetime import datetime, timedelta
 
 from app.database import get_db
 from app.models import User
-from app.services.security import hash_password, verify_password, create_access_token, get_current_user
+from app.schemas import UserOut, UserRegister
+from app.services.security import (
+    create_access_token,
+    get_current_user,
+    hash_password,
+    verify_password,
+)
 
 router = APIRouter()
 
-@router.post("/register")
-async def register(email: str, password: str, full_name: str, role: str = "colaborador", db: Session = Depends(get_db)):
-    existing_user = db.query(User).filter(User.email == email).first()
-    if existing_user:
+
+@router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+def register(payload: UserRegister, db: Session = Depends(get_db)):
+    email = payload.email.lower()
+    if db.query(User).filter(User.email == email).first():
         raise HTTPException(status_code=400, detail="El correo ya está registrado")
-    
-    hashed_password = hash_password(password)
-    new_user = User(
+
+    # The role is never taken from the request: self-registration is always "colaborador".
+    user = User(
         email=email,
-        password_hash=hashed_password,
-        full_name=full_name,
-        role=role
+        password_hash=hash_password(payload.password),
+        full_name=payload.full_name,
+        role="colaborador",
     )
-    
-    db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
-    
-    return {"user_id": str(new_user.id), "email": new_user.email, "role": new_user.role}
+    db.add(user)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=400, detail="El correo ya está registrado")
+    db.refresh(user)
+    return user
+
 
 @router.post("/login")
-async def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.email == form_data.username).first()
-    
+def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == form_data.username.lower()).first()
+
     if not user or not verify_password(form_data.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Credenciales incorrectas")
-    
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Usuario inactivo")
-    
-    access_token = create_access_token(data={"sub": str(user.id), "role": user.role})
-    
+
+    token = create_access_token({"sub": str(user.id), "role": user.role})
     return {
-        "access_token": access_token,
+        "access_token": token,
         "token_type": "bearer",
         "user_id": str(user.id),
-        "role": user.role
+        "role": user.role,
     }
 
-@router.get("/me")
-async def get_current_user_info(current_user: User = Depends(get_current_user)):
-    return {
-        "id": str(current_user.id),
-        "email": current_user.email,
-        "full_name": current_user.full_name,
-        "role": current_user.role,
-        "department": current_user.department
-    }
+
+@router.get("/me", response_model=UserOut)
+def get_me(current_user: User = Depends(get_current_user)):
+    return current_user

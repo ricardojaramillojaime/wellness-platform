@@ -1,52 +1,57 @@
 """
 Plataforma Digital de Bienestar Laboral para Call Centers
-Backend Principal - FastAPI
+Backend principal - FastAPI
 """
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.orm import Session
-from datetime import datetime
+from datetime import datetime, timezone
 
-from app.api import auth, wellness, analytics, reports, gamification
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.api import analytics, auth, gamification, reports, users, wellness
+from app.config import settings
+from app.database import get_db
 
 # El esquema de la base de datos lo gestiona Alembic: `alembic upgrade head`
 
 app = FastAPI(
     title="Wellness Platform API",
     description="Plataforma de Bienestar Laboral para Call Centers",
-    version="1.0.0"
+    version="1.0.0",
 )
 
-# Configuración CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:5173"],
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Incluir routers
 app.include_router(auth.router, prefix="/api/auth", tags=["Autenticación"])
+app.include_router(users.router, prefix="/api/users", tags=["Usuarios"])
 app.include_router(wellness.router, prefix="/api/wellness", tags=["Bienestar"])
 app.include_router(analytics.router, prefix="/api/analytics", tags=["Analítica"])
 app.include_router(reports.router, prefix="/api/reports", tags=["Reportes"])
 app.include_router(gamification.router, prefix="/api/gamification", tags=["Gamificación"])
 
+
 @app.get("/")
-async def root():
+def root():
     return {
         "status": "healthy",
         "service": "Wellness Platform API",
         "version": "1.0.0",
-        "timestamp": datetime.utcnow().isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
+
 @app.get("/api/health")
-async def health_check():
-    return {
-        "database": "connected",
-        "ml_service": "ready",
-        "cache": "connected"
-    }
+def health_check(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception:
+        raise HTTPException(status_code=503, detail="database unavailable")
+    return {"status": "ok", "database": "connected"}

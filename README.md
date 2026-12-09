@@ -6,15 +6,19 @@ Plataforma web para cuidar la salud física y mental de los agentes de un call c
 
 ## Capturas
 
-Agrega las imágenes en `docs/screenshots/` con estos nombres.
-
-| Empleado | Panel del equipo | Casos SST |
+| Empleado | Pulso semanal | Cumplimiento normativo |
 |---|---|---|
-| ![Empleado](docs/screenshots/employee.png) | ![Equipo](docs/screenshots/team.png) | ![SST](docs/screenshots/sst.png) |
+| ![Empleado](docs/screenshots/employee.jpg) | ![Pulso](docs/screenshots/pulse.jpg) | ![Cumplimiento](docs/screenshots/compliance.jpg) |
 
-| Pausas activas | Cumplimiento normativo | Usuarios y roles |
+| Privacidad | Recursos de ayuda | Usuarios y roles |
 |---|---|---|
-| ![Pausas](docs/screenshots/breaks.png) | ![Cumplimiento](docs/screenshots/compliance.png) | ![Usuarios](docs/screenshots/users.png) |
+| ![Privacidad](docs/screenshots/privacy.jpg) | ![Ayuda](docs/screenshots/help.jpg) | ![Usuarios](docs/screenshots/users.jpg) |
+
+| Auditoría | Inicio de sesión | Panel del administrador |
+|---|---|---|
+| ![Auditoría](docs/screenshots/audit.jpg) | ![Login](docs/screenshots/login.jpg) | ![Admin](docs/screenshots/admin.jpg) |
+
+Datos de demostración sintéticos.
 
 ## Qué hace cada rol
 

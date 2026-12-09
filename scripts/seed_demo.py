@@ -33,9 +33,9 @@ from app.services.security import hash_password  # noqa: E402
 PASSWORD = os.getenv("DEMO_PASSWORD", "Demo-2026-wellness")
 
 FIRST = ["Laura", "Carlos", "Marta", "Sofía", "Diego", "Paula", "Andrea", "Juan", "Camila", "Felipe",
-         "Valentina", "Santiago", "Daniela", "Mateo", "Natalia"]
+         "Valentina", "Santiago", "Daniela", "Mateo", "Natalia", "Julián"]
 LAST = ["Gómez", "Pérez", "Ruiz", "Ramírez", "Castro", "Mejía", "Rojas", "Vargas", "Moreno", "Ortiz",
-        "Herrera", "Torres", "Silva", "Cardona", "Londoño"]
+        "Herrera", "Torres", "Silva", "Cardona", "Londoño", "Rueda"]
 AREAS = ["Ventas", "Soporte", "Cobranzas"]
 EMPLOYEES = [
     (
@@ -44,7 +44,7 @@ EMPLOYEES = [
         "colaborador",
         AREAS[i % 3],
     )
-    for i in range(15)
+    for i in range(16)
 ]
 STAFF = [
     ("demo.coordinador@example.com", "Andrés Torres", "coordinador", "Soporte"),
@@ -72,7 +72,7 @@ def main() -> None:
             db.flush()
 
             # The last employee never accepted the data policy (shows < 100% consent).
-            if idx != 14:
+            if idx != 15:
                 db.add(Consent(user_id=user.id, policy_version=POLICY_VERSION, granted=True,
                                created_at=datetime.utcnow() - timedelta(days=15)))
 
@@ -86,7 +86,7 @@ def main() -> None:
             for weekday, start, end in days:
                 db.add(Shift(user_id=user.id, weekday=weekday, start_time=start, end_time=end))
 
-            if idx == 14:
+            if idx == 15:
                 continue  # no consent -> no health data
 
             base = {k: random.uniform(2.0, 3.8) for k in ("s", "f", "e", "w")}
@@ -140,7 +140,7 @@ def main() -> None:
                                    q4=q[3], q5=q[4], score_pct=sum(q) * 4))
         db.add(AuditLog(action="seed.demo", detail="synthetic demo data created"))
         db.commit()
-        print("Demo data ready (15 employees, coordinator, SST professional, admin).")
+        print("Demo data ready (16 employees, coordinator, SST professional, admin).")
     finally:
         db.close()
 

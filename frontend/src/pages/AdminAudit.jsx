@@ -50,7 +50,7 @@ export default function AdminAudit() {
                 </td>
                 <td className="px-4 py-2 text-slate-700">
                   {LABEL[r.action] || r.action}
-                  {r.detail && <span className="text-slate-400"> · {r.detail}</span>}
+                  {r.detail && <span className="text-slate-400"> · {r.detail.replace(/(\d+) cases/, "$1 casos").replace("synthetic demo data created", "datos sintéticos creados")}</span>}
                 </td>
               </tr>
             ))}

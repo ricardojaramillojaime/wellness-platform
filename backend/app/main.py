@@ -8,12 +8,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from datetime import datetime
 
-from app.database import get_db, engine
-from app.models import Base
 from app.api import auth, wellness, analytics, reports, gamification
 
-# Crear tablas
-Base.metadata.create_all(bind=engine)
+# El esquema de la base de datos lo gestiona Alembic: `alembic upgrade head`
 
 app = FastAPI(
     title="Wellness Platform API",
